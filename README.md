@@ -1,6 +1,6 @@
 # monkey-type-jp (KanaType)
 
-Luyện gõ romaji → hiragana / katakana, đoạn văn, và **Minna no Nihongo bài 1–25**, bộ thủ, lục thư và ngày tháng.
+Luyện gõ romaji → hiragana / katakana, đoạn văn, và **Minna no Nihongo bài 1–25**, bộ thủ, lục thư, ngày tháng và giáo trình GUNGUN N5.
 
 Chạy: mở `index.html`, hoặc `python -m http.server` rồi vào http://localhost:8000.
 
@@ -40,6 +40,18 @@ Luyện đọc **ngày (mùng 1–31), tháng, thứ và số đếm** bằng c�
 - Chấp nhận cả `si/shi`, `ti/chi`, `tu/tsu`, `hu/fu`, `zi/ji`; ん trước nguyên âm/y gõ `nn` hoặc `n'` như bộ gõ IME
 
 Dữ liệu ở `data/ngay.js`, sửa trực tiếp được.
+
+## Tab "GUNGUN N5" (語)
+
+Học theo giáo trình **GUNGUN JOUTATSU N5**, chương 1–3 (はじめまして · 昨日は休みでした · この カメラは 高いですね).
+
+- **📖 học**: lọc theo chương 1 / 2 / 3 / cả ba
+  - **từ vựng**: kanji, cách đọc, romaji, nghĩa (có che cách đọc / che nghĩa, bấm ô bị che để xem)
+  - **ngữ pháp**: 9 + 8 + 15 mẫu câu kèm nghĩa, ghi chú cách dùng và câu ví dụ
+  - **kanji ON/KUN**: Hán Việt, âm ON (katakana), âm KUN (hiragana, phần sau "-" là okurigana), nghĩa và từ ví dụ lấy từ chính bài học
+- **⌨ luyện gõ**: gõ romaji cho từ vựng, âm ON, âm KUN, hoặc từ có kanji; mix hoặc từng loại; ngẫu nhiên hoặc ưu tiên mục hay sai (lưu trong trình duyệt). Gõ đúng là tự qua câu, câu sai được hỏi lại sau vài câu
+
+Dữ liệu ở `data/gungun.js`, sửa trực tiếp được. Âm ON/KUN do tôi tự bổ sung theo kiến thức chuẩn N5–N4, giáo trình chỉ ghi furigana trên từ.
 
 ## Dữ liệu
 
