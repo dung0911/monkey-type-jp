@@ -314,6 +314,17 @@ header{display:flex;align-items:center;justify-content:space-between;gap:16px;fl
 .gg-kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
 .gg-kc{background:var(--sub-alt);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
 .gg-kh{display:flex;align-items:center;gap:12px}
+.gg-at{margin-left:auto;align-self:flex-start;order:3;color:var(--sub);font-size:.66rem;letter-spacing:.06em}
+.gg-ptools{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.gg-pick{display:flex;flex-direction:column;gap:8px}
+.gg-pr{display:grid;grid-template-columns:minmax(0,2.4fr) repeat(5,minmax(0,1fr));gap:8px}
+.gg-pch{text-align:left;padding-left:12px;min-width:0}.gg-pch small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:560px){.gg-pr{grid-template-columns:repeat(5,minmax(0,1fr))}.gg-pch{grid-column:1/-1}}
+.gg-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin:10px 0;width:100%}
+.gg-opt{display:flex;gap:10px;align-items:center;background:var(--bg);color:var(--text);border:1px solid transparent;border-radius:10px;padding:10px 12px;cursor:pointer;font:inherit;text-align:left}
+.gg-opt small{color:var(--sub)}.gg-opt:hover:not(:disabled){border-color:var(--main)}
+.gg-opt.ok{border-color:var(--main);color:var(--main)}.gg-opt.bad{border-color:var(--err);color:var(--err)}
+.gg-opt:disabled{cursor:default}
 .gg-kk{font-size:2.6rem;line-height:1.1;color:var(--text)}
 .gg-km{display:flex;flex-direction:column;gap:2px;min-width:0}
 .gg-hv{color:var(--main);font-size:.9rem;letter-spacing:.04em}
@@ -563,6 +574,8 @@ kbd{background:var(--sub);color:var(--bg);border-radius:4px;padding:1px 6px;font
 <script src="data/ngay.js"></script>
 <script src="js/ngay.js"></script>
 <script src="data/gungun.js"></script>
+<script src="data/gungun2.js"></script>
+<script src="data/gungun3.js"></script>
 <script src="js/gungun.js"></script>
 <script>
 /* ============ storage ============ */
@@ -904,7 +917,7 @@ const DEF={app:'kana',script:'hira',mode:'time',time:30,count:50,groups:{seion:t
   bMode:'table',bSel:[],bOnly:'all',bHide:'none',bQ:'type',bCount:20,bHint:false,bWrite:'trace',bCur:0,
   rMode:'learn',rQ:'mix',rTypes:[],rCount:10,rHide:'none',
   dMode:'quiz',dKind:'mix',dShow:'both',dOrder:'random',dCount:20,dHide:'none',
-  gMode:'study',gCh:0,gSec:'vocab',gHide:'none',gKind:'mix',gShow:'both',gOrder:'random',gCount:20};
+  gMode:'study',gSel:null,gAns:'type',gSec:'vocab',gHide:'none',gKind:'mix',gShow:'both',gOrder:'random',gCount:20};
 let cfg=Object.assign({},DEF,store.get('kanatype.cfg',{}));
 cfg.groups=Object.assign({},cfg.groups||{});cfg.rows=Object.assign({},cfg.rows||{});
 if(!Array.isArray(cfg.mLessons)||!cfg.mLessons.length) cfg.mLessons=[1];

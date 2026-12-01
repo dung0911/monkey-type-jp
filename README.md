@@ -43,15 +43,16 @@ Dữ liệu ở `data/ngay.js`, sửa trực tiếp được.
 
 ## Tab "GUNGUN N5" (語)
 
-Học theo giáo trình **GUNGUN JOUTATSU N5**, chương 1–3 (はじめまして · 昨日は休みでした · この カメラは 高いですね).
+Học theo giáo trình **GUNGUN JOUTATSU N5**, chương 1–14.
 
-- **📖 học**: lọc theo chương 1 / 2 / 3 / cả ba
-  - **từ vựng**: kanji, cách đọc, romaji, nghĩa (có che cách đọc / che nghĩa, bấm ô bị che để xem)
-  - **ngữ pháp**: 9 + 8 + 15 mẫu câu kèm nghĩa, ghi chú cách dùng và câu ví dụ
-  - **kanji ON/KUN**: Hán Việt, âm ON (katakana), âm KUN (hiragana, phần sau "-" là okurigana), nghĩa và từ ví dụ lấy từ chính bài học
-- **⌨ luyện gõ**: gõ romaji cho từ vựng, âm ON, âm KUN, hoặc từ có kanji; mix hoặc từng loại; ngẫu nhiên hoặc ưu tiên mục hay sai (lưu trong trình duyệt). Gõ đúng là tự qua câu, câu sai được hỏi lại sau vài câu
+- **📚 chọn bài**: bật/tắt từng bài từ vựng (4A, 4B…), mục chữ Hán của chương (漢), cả chương, hoặc chọn nhanh 1–7 / 8–14
+- **📖 học**
+  - **từ vựng**: theo từng bài: kanji, cách đọc, romaji, nghĩa (có che cách đọc / che nghĩa, bấm ô bị che để xem)
+  - **ngữ pháp**: chương 1–3, kèm nghĩa, ghi chú cách dùng và câu ví dụ
+  - **kanji ON/KUN**: kanji của các bài đã chọn: Hán Việt, âm ON (katakana), âm KUN (hiragana, phần sau "-" là okurigana), nghĩa và từ ví dụ trong bài
+- **⌨ luyện tập**: ON + KUN, âm ON, âm KUN, từ có kanji, từ vựng hoặc mix; **gõ romaji** hoặc **trắc nghiệm** (phím 1–4); ngẫu nhiên hoặc ưu tiên mục hay sai (lưu trong trình duyệt). Câu sai được hỏi lại sau vài câu; với câu ON/KUN, trả lời xong hiện các từ trong bài dùng chữ đó
 
-Dữ liệu ở `data/gungun.js`, sửa trực tiếp được. Âm ON/KUN do tôi tự bổ sung theo kiến thức chuẩn N5–N4, giáo trình chỉ ghi furigana trên từ.
+Dữ liệu ở `data/gungun.js` (chương 1–3), `data/gungun2.js` (từ vựng chương 4–14) và `data/gungun3.js` (ON/KUN bổ sung, chữ Hán từng chương), sửa trực tiếp được. Từ vựng và danh sách chữ Hán lấy từ giáo trình; âm ON/KUN được bổ sung theo kiến thức chuẩn, nên đối chiếu với sách nếu thấy khác.
 
 ## Dữ liệu
 
