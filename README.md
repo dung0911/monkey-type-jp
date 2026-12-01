@@ -48,11 +48,21 @@ Học theo giáo trình **GUNGUN JOUTATSU N5**, chương 1–14.
 - **📚 chọn bài**: bật/tắt từng bài từ vựng (4A, 4B…), mục chữ Hán của chương (漢), cả chương, hoặc chọn nhanh 1–7 / 8–14
 - **📖 học**
   - **từ vựng**: theo từng bài: kanji, cách đọc, romaji, nghĩa (có che cách đọc / che nghĩa, bấm ô bị che để xem)
-  - **ngữ pháp**: chương 1–3, kèm nghĩa, ghi chú cách dùng và câu ví dụ
+  - **ngữ pháp**: chương 1–14, kèm nghĩa, ghi chú cách dùng và câu ví dụ
   - **kanji ON/KUN**: kanji của các bài đã chọn: Hán Việt, âm ON (katakana), âm KUN (hiragana, phần sau "-" là okurigana), nghĩa và từ ví dụ trong bài
 - **⌨ luyện tập**: ON + KUN, âm ON, âm KUN, từ có kanji, từ vựng hoặc mix; **gõ romaji** hoặc **trắc nghiệm** (phím 1–4); ngẫu nhiên hoặc ưu tiên mục hay sai (lưu trong trình duyệt). Câu sai được hỏi lại sau vài câu; với câu ON/KUN, trả lời xong hiện các từ trong bài dùng chữ đó
 
 Dữ liệu ở `data/gungun.js` (chương 1–3), `data/gungun2.js` (từ vựng chương 4–14) và `data/gungun3.js` (ON/KUN bổ sung, chữ Hán từng chương), sửa trực tiếp được. Từ vựng và danh sách chữ Hán lấy từ giáo trình; âm ON/KUN được bổ sung theo kiến thức chuẩn, nên đối chiếu với sách nếu thấy khác.
+
+## Tab "Kanji N5" (漢)
+
+Chữ Hán theo mục 漢字 của giáo trình GUNGUN N5, chương 1–14, chia theo mục (1.1, 1.2…).
+
+- **📚 chọn mục**: bật/tắt từng mục, cả chương, hoặc chương 1–7 / 8–14
+- **📖 học**: Hán Việt, âm ON / KUN theo sách, nghĩa và từ ví dụ (có che âm / che nghĩa)
+- **⌨ luyện tập**: âm ON, âm KUN, đọc từ, Hán Việt, chọn chữ Hán hoặc mix; gõ romaji hoặc trắc nghiệm (Hán Việt và chọn chữ luôn là trắc nghiệm)
+
+Dữ liệu ở `data/kanji.js`, ngữ pháp chương 4–14 ở `data/gungun4.js` (ghi chú và câu ví dụ được soạn lại, không chép nguyên văn sách).
 
 ## Dữ liệu
 

@@ -3,7 +3,11 @@
    cfg/store/$/opt/renderBars… chỉ dùng lúc gọi, nên file này chỉ khai báo hàm. */
 
 const ggHira=s=>String(s).replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60));
-const GG_TYPES={vocab:'từ vựng',on:'âm ON (音読み)',kun:'âm KUN (訓読み)',word:'từ có kanji'};
+const GG_TYPES={vocab:'từ vựng',on:'âm ON (音読み)',kun:'âm KUN (訓読み)',word:'từ có kanji',read:'đọc từ',hv:'âm Hán Việt',pick:'chọn chữ Hán'};
+const ggIsKj=()=>cfg.app==='kanji';                     // tab Kanji N5 (js/kanji.js) dùng chung khung luyện tập
+const ggChoiceOnly=it=>it.t==='hv'||it.t==='pick';      // không gõ romaji được, luôn trắc nghiệm
+const ggMine=()=>cfg.app==='gungun'||cfg.app==='kanji';
+const ggMode=()=>ggIsKj()?cfg.kMode:cfg.gMode;
 const GG_SECS=[['vocab','📝 từ vựng'],['gram','📐 ngữ pháp'],['kanji','漢 kanji ON/KUN']];
 const GG_KINDS=[['mix','🔀 mix'],['onkun','ON + KUN'],['on','âm ON'],['kun','âm KUN'],['word','từ có kanji'],['vocab','từ vựng']];
 const GG_VT={'':'','i':'tính từ い','na':'tính từ な','adv':'phó từ','exp':'cách nói'};
@@ -94,6 +98,7 @@ function ggItems(){
 let GSTAT=null;
 const ggStat=()=>GSTAT||(GSTAT=store.get('kanatype.gstat',{}));
 function ggPool(){
+  if(ggIsKj()) return kjPool();
   const k=cfg.gKind,P=ggItems();
   if(k==='mix') return [].concat(P.vocab,P.on,P.kun);
   if(k==='onkun') return [].concat(P.on,P.kun);
@@ -114,8 +119,8 @@ function ggBuild(n){
 }
 // 4 đáp án trắc nghiệm: đáp án đúng + 3 cách đọc khác cùng loại, không trùng âm
 function ggChoices(it){
-  const P=ggItems();
-  const all=()=>it.t==='on'||it.t==='kun'
+  const kj=ggIsKj(),P=kj?kjItems():ggItems();
+  const all=()=>kj?kjAll()[it.t]:it.t==='on'||it.t==='kun'
     ?[...GG_KANJI.values()].filter(x=>x[it.t].length).map(x=>it.t==='on'
       ?{show:x.on.join('・'),r:x.on.map(ggHira)}:{show:x.kun.map(ggKunShow).join('・'),r:x.kun.flatMap(ggKunReads)})
     :GUNGUN.chapters.flatMap(c=>c.vocab.map(v=>({show:v[0],r:[ggHira(v[0])]})));
@@ -134,6 +139,7 @@ function ggChoices(it){
 /* ---------- thanh chọn ---------- */
 let GQ=null,GPICK=false;
 function renderGgBars(b1,b2){
+  if(ggIsKj()){renderKjBars(b1,b2);return;}
   const sel=ggSel();
   let h=[['study','📖 học'],['quiz','⌨ luyện tập']].map(([k,l])=>opt(cfg.gMode===k,l,'ggm:'+k)).join('');
   h+='<span class="sep"></span>'+opt(GPICK,`📚 chọn bài (${ggSelLabel(sel)})`,'ggp:1');
@@ -158,11 +164,12 @@ function ggSelLabel(sel){
   return sel.size<=4?GG_KEYS.filter(k=>sel.has(k)).map(k=>k.replace('K','漢')).join(', '):sel.size+' bài';
 }
 function ggBarAct(a,v){
-  if(a==='ggm'){cfg.gMode=v;GPICK=false;}
+  const kj=ggIsKj();
+  if(a==='ggm'){cfg[kj?'kMode':'gMode']=v;GPICK=false;}
   else if(a==='ggp') GPICK=!GPICK;
   else if(a==='ggs'){cfg.gSec=v;cfg.gHide='none';GPICK=false;}
-  else if(a==='ggh') cfg.gHide=v;
-  else if(a==='ggk'){cfg.gKind=v;GQ=null;GPICK=false;}
+  else if(a==='ggh') cfg[kj?'kHide':'gHide']=v;
+  else if(a==='ggk'){cfg[kj?'kKind':'gKind']=v;GQ=null;GPICK=false;}
   else if(a==='gga'){cfg.gAns=v;GQ=null;GPICK=false;}
   else if(a==='ggw') cfg.gShow=v;
   else if(a==='ggo'){cfg.gOrder=v;GQ=null;}
@@ -203,8 +210,10 @@ function ggShow(){
   $('#test').style.display='none';$('#res').classList.remove('show');
   $('#gg').style.display='';
   if(GQ&&GQ.timer){clearTimeout(GQ.timer);GQ.timer=0;}
-  if(GPICK) ggRenderPick();
-  else if(cfg.gMode==='study') ggRenderStudy(); else ggRenderQuiz();
+  if(GQ&&GQ.app!==cfg.app){GQ=null;GPICK=false;renderBars();}   // đổi tab: bỏ lượt của tab kia
+  if(GPICK) ggIsKj()?kjRenderPick():ggRenderPick();
+  else if(ggMode()==='study') ggIsKj()?kjRenderStudy():ggRenderStudy();
+  else ggRenderQuiz();
 }
 
 /* ---------- học: bảng ---------- */
@@ -237,7 +246,7 @@ function ggRenderStudy(){
       h+=`<section class="dt-sec">${head(c,`bài ${c.n}${p} · ${btEsc(c.vi)} · ${list.length} từ`)}<div class="dt-grid">${list.map(o=>ggVocabCell(o.v,hide)).join('')}</div></section>`;
     }
   }else if(sec==='gram'){
-    h+='<div class="rk-intro">Ngữ pháp hiện có cho chương 1–3.</div>';
+    h+='<div class="rk-intro">Mẫu câu của từng chương theo giáo trình (chương nào có bài được chọn thì hiện).</div>';
     for(const {c,vocab} of scope){
       if(!c.gram.length||!vocab.length) continue;
       h+=`<section class="dt-sec">${head(c,c.gram.length+' mẫu câu')}<div class="gg-gl">`;
@@ -261,14 +270,17 @@ function ggRenderStudy(){
 /* ---------- luyện gõ ---------- */
 function ggStart(specs){
   if(!specs) specs=ggBuild(cfg.gCount||20).map(it=>({it,retry:false}));
-  GQ={q:specs,i:0,total:specs.length,doneU:0,ok:0,err:0,wrong:new Map(),t0:Date.now(),done:false,cur:null,timer:0};
+  GQ={app:cfg.app,q:specs,i:0,total:specs.length,doneU:0,ok:0,err:0,wrong:new Map(),t0:Date.now(),done:false,cur:null,timer:0};
   if(specs.length) ggMake();
 }
 function ggMake(){
   const it=GQ.q[GQ.i].it;
-  GQ.cur={it,retry:GQ.q[GQ.i].retry,answered:false,ok:false,given:'',choices:cfg.gAns==='choice'?ggChoices(it):null};
+  GQ.cur={it,retry:GQ.q[GQ.i].retry,answered:false,ok:false,given:'',choices:cfg.gAns==='choice'||ggChoiceOnly(it)?ggChoices(it):null};
 }
 function ggPrompt(it){
+  if(it.t==='hv') return `<div class="bq-g bjp dt-big">${btEsc(it.k)}</div>`;
+  if(it.t==='pick') return `<div class="bq-g dt-vbig">${btEsc(it.vi)}</div>`;
+  if(it.t==='read') return `<div class="bq-g bjp dt-big">${btEsc(it.k)}</div><div class="bq-p"><b>${btEsc(it.vi)}</b></div>`;
   const show=cfg.gShow,tx=it.t==='on'||it.t==='kun';
   const hasKanji=it.k!==ggHira(it.r[0]);
   let h='';
@@ -277,22 +289,23 @@ function ggPrompt(it){
   else if(show!=='kanji'||!hasKanji) h+=show==='vi'?`<div class="bq-g dt-vbig">${btEsc(it.vi)}</div>`:`<div class="bq-p"><b>${btEsc(it.vi)}</b></div>`;
   return h;
 }
+const ggAnsHtml=it=>ggChoiceOnly(it)?`<b class="bjp">${btEsc(it.show)}</b>`:`<b class="bjp">${btEsc(it.r[0])}</b> · <b>${btEsc(dtDisp(it.r[0]))}</b>`;
 function ggRenderQuiz(){
   const el=$('#gg');
   if(!GQ) ggStart();
   if(!GQ.total){el.innerHTML='<div class="empty">Chưa có mục nào để luyện (hãy đổi loại hoặc chọn thêm bài ở nút 📚).</div>';return;}
   if(GQ.done){ggResult();return;}
   const c=GQ.cur,it=c.it,pct=Math.round(GQ.doneU/GQ.total*100);
-  const ask=c.choices?(it.t==='on'?'chọn âm ON':it.t==='kun'?'chọn âm KUN':'chọn cách đọc')+' (phím 1–4)'
+  const ask=c.choices?({on:'chọn âm ON',kun:'chọn âm KUN',hv:'chọn âm Hán Việt',pick:'chọn chữ Hán'}[it.t]||'chọn cách đọc')+' (phím 1–4)'
     :it.t==='on'?'gõ 1 âm ON bằng romaji':it.t==='kun'?'gõ 1 âm KUN bằng romaji (gốc từ cũng được)':'gõ cách đọc bằng romaji';
   let h=`<div class="bq"><div class="bq-head"><span>câu <b>${Math.min(GQ.doneU+1,GQ.total)}</b>/${GQ.total}</span><span class="g">✓ ${GQ.ok}</span><span class="e">✗ ${GQ.err}</span>${c.retry?'<span class="rt">↻ hỏi lại</span>':''}<div class="bq-bar"><i style="width:${pct}%"></i></div></div><div class="bq-card">`;
-  h+=`<div class="bq-s" style="margin:0 0 6px">${GG_TYPES[it.t]} · bài ${it.at}</div>`+ggPrompt(it);
+  h+=`<div class="bq-s" style="margin:0 0 6px">${GG_TYPES[it.t]} · ${ggIsKj()?'mục':'bài'} ${it.at}</div>`+ggPrompt(it);
   h+=`<div class="bq-s">${ask}</div>`;
   if(c.choices) h+='<div class="gg-opts">'+c.choices.map((o,i)=>`<button class="gg-opt${c.answered?(o===it.show?' ok':o===c.given?' bad':''):''}" data-gg="pick" data-v="${i}"${c.answered?' disabled':''}><small>${i+1}</small><span class="bjp">${btEsc(o)}</span></button>`).join('')+'</div>';
   else h+=`<input id="gq-in" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="vd: gakusei" ${c.answered?'readonly value="'+btEsc(c.given)+'"':''}>`;
   if(c.answered){
     h+=`<div class="bq-fb ${c.ok?'ok':'bad'}">${c.ok?'✓ Đúng':'✗ Chưa đúng'}</div>`
-      +`<div class="bq-ans"><div>Đáp án: <b class="bjp">${btEsc(it.r[0])}</b> · <b>${btEsc(dtDisp(it.r[0]))}</b>${it.r.length>1?'<br><small>cũng được: '+it.r.slice(1).map(x=>btEsc(x)+' ('+btEsc(dtDisp(x))+')').join(' · ')+'</small>':''}${it.tip?'<br><small style="white-space:pre-line">'+btEsc(it.tip)+'</small>':''}</div></div>`
+      +`<div class="bq-ans"><div>Đáp án: ${ggAnsHtml(it)}${it.r.length>1?'<br><small>cũng được: '+it.r.slice(1).map(x=>btEsc(x)+' ('+btEsc(dtDisp(x))+')').join(' · ')+'</small>':''}${it.tip?'<br><small style="white-space:pre-line">'+btEsc(it.tip)+'</small>':''}</div></div>`
       +'<div class="bq-btns"><button class="btn pri" data-gg="next">tiếp ↵</button></div>';
   }else h+='<div class="bq-btns">'+(c.choices?'':'<button class="btn pri" data-gg="check">kiểm tra ↵</button>')+'<button class="btn" data-gg="skip">không biết</button></div>';
   h+='</div><div class="bq-foot"><button class="mini" data-gg="restart">↺ bắt đầu lại</button></div></div>';
@@ -336,7 +349,7 @@ function ggResult(){
   let h=`<div class="bq"><div class="bq-res"><div class="big"><div class="lbl">đúng ngay lần đầu</div><div class="val">${acc}%</div></div>`
     +`<div class="stats"><div class="stat"><div class="lbl">câu hỏi</div><div class="val">${GQ.total}</div></div><div class="stat"><div class="lbl">sai</div><div class="val"><span class="bad">${wr.length}</span></div></div><div class="stat"><div class="lbl">thời gian</div><div class="val">${Math.floor(secs/60)}:${String(secs%60).padStart(2,'0')}</div></div></div>`;
   if(wr.length){
-    h+='<div class="miss"><div class="sec-lbl">cần ôn lại</div><div class="rk-wr">'+wr.map(it=>`<div class="rk-w"><span class="bjp k">${btEsc(it.k)}</span><div><b class="bjp">${btEsc(it.r[0])}</b> · ${btEsc(dtDisp(it.r[0]))} · ${btEsc(it.vi)}${it.tip?'<br><small style="white-space:pre-line">'+btEsc(it.tip)+'</small>':''}</div></div>`).join('')+'</div></div>';
+    h+='<div class="miss"><div class="sec-lbl">cần ôn lại</div><div class="rk-wr">'+wr.map(it=>`<div class="rk-w"><span class="bjp k">${btEsc(it.k)}</span><div>${ggAnsHtml(it)} · ${btEsc(it.vi)}${it.tip?'<br><small style="white-space:pre-line">'+btEsc(it.tip)+'</small>':''}</div></div>`).join('')+'</div></div>';
   }else h+='<div class="pb">★ Không sai câu nào!</div>';
   h+=`<div class="btns">${wr.length?'<button class="btn pri" data-gg="drill">🔁 luyện lại câu sai</button>':''}<button class="btn${wr.length?'':' pri'}" data-gg="restart">▶ lượt mới</button></div></div></div>`;
   $('#gg').innerHTML=h;
@@ -352,26 +365,26 @@ function ggKeydown(e){
   }
   if(t&&(t.tagName==='INPUT'||t.tagName==='SELECT'||t.tagName==='TEXTAREA')) return;
   if(e.ctrlKey||e.metaKey||e.altKey) return;
-  if(e.key==='Tab'){e.preventDefault();if(cfg.gMode==='quiz'){GQ=null;ggShow();}return;}
+  if(e.key==='Tab'){e.preventDefault();if(ggMode()==='quiz'){GQ=null;ggShow();}return;}
   if(GPICK){if(e.key==='Enter'&&!(t&&t.tagName==='BUTTON')){e.preventDefault();ggBarAct('ggp');}return;}
-  if(cfg.gMode!=='quiz') return;
+  if(ggMode()!=='quiz') return;
   if(/^[1-4]$/.test(e.key)&&GQ&&GQ.cur&&GQ.cur.choices){e.preventDefault();ggChoose(e.key-1);return;}
   if(e.key==='Enter'){e.preventDefault();ggEnter();}
   else if(e.key.length===1&&GQ&&!GQ.done&&GQ.cur&&!GQ.cur.answered){const i=$('#gq-in');if(i) i.focus();}
 }
 // gõ đúng là tự qua câu (không cần Enter)
 document.addEventListener('input',e=>{
-  if(cfg.app!=='gungun'||!e.target||e.target.id!=='gq-in'||!GQ||GQ.done||!GQ.cur||GQ.cur.answered) return;
+  if(!ggMine()||!e.target||e.target.id!=='gq-in'||!GQ||GQ.done||!GQ.cur||GQ.cur.answered) return;
   if(ggMatch(GQ.cur.it,e.target.value)) ggAnswer(true,e.target.value);
 });
 document.addEventListener('click',e=>{
-  if(cfg.app!=='gungun') return;
+  if(!ggMine()) return;
   const root=e.target.closest('#gg');if(!root) return;
   const hid=e.target.closest('.bhid');
   if(hid){hid.classList.remove('bhid');e.stopPropagation();return;}
   const a=e.target.closest('[data-gg]');if(!a) return;
   const k=a.dataset.gg;
-  if(k==='part'||k==='ch'||k==='sel') ggPickAct(k,a.dataset.v);
+  if(k==='part'||k==='ch'||k==='sel') (ggIsKj()?kjPickAct:ggPickAct)(k,a.dataset.v);
   else if(k==='done') ggBarAct('ggp');
   else if(k==='pick') ggChoose(+a.dataset.v);
   else if(k==='check'){const i=$('#gq-in');if(i&&i.value.trim()) ggEnter();else if(i) i.focus();}

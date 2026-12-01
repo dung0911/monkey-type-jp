@@ -516,6 +516,7 @@ kbd{background:var(--sub);color:var(--bg);border-radius:4px;padding:1px 6px;font
       <button data-app="rikusho"><span class="jp">書</span>Lục thư</button>
       <button data-app="date"><span class="jp">日</span>Ngày &amp; số</button>
       <button data-app="gungun"><span class="jp">語</span>GUNGUN N5</button>
+      <button data-app="kanji"><span class="jp">漢</span>Kanji N5</button>
     </div>
     <button class="iconbtn" id="openSet" title="Cài đặt">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
@@ -576,7 +577,10 @@ kbd{background:var(--sub);color:var(--bg);border-radius:4px;padding:1px 6px;font
 <script src="data/gungun.js"></script>
 <script src="data/gungun2.js"></script>
 <script src="data/gungun3.js"></script>
+<script src="data/gungun4.js"></script>
 <script src="js/gungun.js"></script>
+<script src="data/kanji.js"></script>
+<script src="js/kanji.js"></script>
 <script>
 /* ============ storage ============ */
 const store={
@@ -917,7 +921,7 @@ const DEF={app:'kana',script:'hira',mode:'time',time:30,count:50,groups:{seion:t
   bMode:'table',bSel:[],bOnly:'all',bHide:'none',bQ:'type',bCount:20,bHint:false,bWrite:'trace',bCur:0,
   rMode:'learn',rQ:'mix',rTypes:[],rCount:10,rHide:'none',
   dMode:'quiz',dKind:'mix',dShow:'both',dOrder:'random',dCount:20,dHide:'none',
-  gMode:'study',gSel:null,gAns:'type',gSec:'vocab',gHide:'none',gKind:'mix',gShow:'both',gOrder:'random',gCount:20};
+  gMode:'study',gSel:null,gAns:'type',kMode:'study',kSel:null,kKind:'mix',kHide:'none',gSec:'vocab',gHide:'none',gKind:'mix',gShow:'both',gOrder:'random',gCount:20};
 let cfg=Object.assign({},DEF,store.get('kanatype.cfg',{}));
 cfg.groups=Object.assign({},cfg.groups||{});cfg.rows=Object.assign({},cfg.rows||{});
 if(!Array.isArray(cfg.mLessons)||!cfg.mLessons.length) cfg.mLessons=[1];
@@ -944,7 +948,7 @@ function applyLook(){
   document.body.classList.toggle('minna-mode',cfg.app==='minna');
   document.body.classList.toggle('bt-mode',cfg.app==='bothu');
   document.body.classList.toggle('rk-mode',cfg.app==='rikusho');
-  document.body.classList.toggle('dt-mode',cfg.app==='date'||cfg.app==='gungun');
+  document.body.classList.toggle('dt-mode',cfg.app==='date'||cfg.app==='gungun'||cfg.app==='kanji');
   document.body.classList.toggle('m-gram',cfg.app==='minna'&&cfg.mType==='gram');
   [...document.querySelectorAll('#tabs button')].forEach(b=>b.classList.toggle('on',b.dataset.app===cfg.app));
 }
@@ -1015,7 +1019,7 @@ const isMinna=()=>cfg.app==='minna';
 const isBt=()=>cfg.app==='bothu';
 const isRk=()=>cfg.app==='rikusho';
 const isDt=()=>cfg.app==='date';
-const isGg=()=>cfg.app==='gungun';
+const isGg=()=>cfg.app==='gungun'||cfg.app==='kanji';
 const isText=()=>cfg.app==='text'||cfg.app==='minna';
 const endsAtLast=()=>isMinna()?cfg.mMode==='count':isText()?cfg.tMode==='passage':cfg.mode==='count';
 
