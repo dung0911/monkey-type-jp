@@ -78,6 +78,7 @@ function kjRenderStudy(){
   for(const s of secs) h+=`<section class="dt-sec"><h4>Mục ${s.no} — chương ${s.ch} <small class="bjp">${s.l.map(x=>x.k).join(' ')}</small></h4><div class="gg-kgrid">${s.l.map(x=>ggKanjiCell(x,cfg.kHide,x.ex,[])).join('')}</div></section>`;
   if(!secs.length) h+='<div class="empty">Chưa chọn mục nào (nút 📚).</div>';
   $('#gg').innerHTML=h+'</div>';
+  if(secs.length) ggSearchBox('chữ');
 }
 
 /* ---------- chọn mục ---------- */

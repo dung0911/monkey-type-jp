@@ -265,6 +265,34 @@ function ggRenderStudy(){
   }
   if(!scope.length) h+='<div class="empty">Chưa chọn bài nào (nút 📚).</div>';
   $('#gg').innerHTML=h+'</div>';
+  if(sec!=='gram'&&scope.length) ggSearchBox(sec==='kanji'?'chữ':'từ');
+}
+
+/* ---------- học: tìm kiếm (khớp một phần), dùng chung với tab Kanji N5 ---------- */
+let GG_Q='',GG_QKEY='';
+function ggSearchBox(unit){
+  const key=cfg.app+':'+(ggIsKj()?'':cfg.gSec);
+  if(key!==GG_QKEY){GG_QKEY=key;GG_Q='';}   // đổi tab / mục: xoá từ đang tìm
+  $('#gg .rk-intro').insertAdjacentHTML('afterend',`<div class="gg-search"><input class="msearch" id="ggsearch" type="search" placeholder="${unit==='chữ'?'tìm kanji, Hán Việt, nghĩa, âm đọc, từ ví dụ…':'tìm kanji, kana, romaji, nghĩa…'}" autocomplete="off" spellcheck="false"><span class="knote" id="ggfound"></span></div>`);
+  const i=$('#ggsearch');i.value=GG_Q;
+  i.oninput=()=>{GG_Q=i.value;ggFilter(unit);};
+  ggFilter(unit);
+}
+function ggFilter(unit){
+  const q=searchMatcher(GG_Q);
+  // chỉ so các ô nội dung, bỏ nhãn ON/KUN và ký hiệu bài
+  const fields='.dt-k,.dt-r,.dt-ro,.dt-v,.gg-kk,.gg-hv,.gg-mean,.gg-rd .bjp,.gg-ex .bjp,.gg-ex small';
+  let n=0;
+  for(const s of document.querySelectorAll('#gg .dt-sec')){
+    let any=false;
+    for(const c of s.querySelectorAll('.gg-cell,.gg-kc')){
+      // "おし-える" cũng khớp khi gõ liền "おしえる"
+      const show=!q||[...c.querySelectorAll(fields)].some(f=>q(f.textContent)||q(f.textContent.replace(/-/g,'')));
+      c.hidden=!show;if(show){any=true;n++;}
+    }
+    s.hidden=!any;
+  }
+  $('#ggfound').textContent=!q?'':n?`${n} ${unit} khớp`:`không tìm thấy trong các ${ggIsKj()?'mục':'bài'} đang chọn`;
 }
 
 /* ---------- luyện gõ ---------- */

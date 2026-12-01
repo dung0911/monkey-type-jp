@@ -148,6 +148,8 @@ header{display:flex;align-items:center;justify-content:space-between;gap:16px;fl
 .tok.blind.cur:not(.ok):not(.err) .k{background:none;opacity:1}
 .sheet .tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}
 .sheet table{width:100%;border-collapse:collapse;font-size:.85rem}
+.msearch{width:min(340px,100%);background:var(--sub-alt);border:2px solid transparent;border-radius:8px;padding:8px 12px;color:var(--text);font:inherit;font-size:.85rem;outline:none}
+.msearch:focus{border-color:var(--main)}
 .sheet th{color:var(--sub);font-weight:400;text-align:left;font-size:.72rem;padding:4px 8px}
 .sheet td{padding:6px 8px;border-top:1px solid var(--sub-alt);vertical-align:top}
 .sheet tr.lh td{border-top:0;padding-top:18px;color:var(--main);font-size:.78rem}
@@ -343,6 +345,8 @@ header{display:flex;align-items:center;justify-content:space-between;gap:16px;fl
 .gg-ge{margin:8px 0 0 2.2rem;display:flex;flex-direction:column;gap:4px}
 .gg-ge div{display:flex;flex-direction:column;font-size:.92rem;color:var(--text)}.gg-ge small{color:var(--sub);font-size:.72rem}
 .gg .bhid{cursor:pointer}
+.gg-search{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 16px}
+#gg [hidden]{display:none!important}
 #dq-in{width:min(300px,100%);background:var(--bg);border:2px solid transparent;border-radius:8px;padding:11px 14px;color:var(--text);font:inherit;font-size:1.15rem;text-align:center;outline:none}
 #dq-in:focus{border-color:var(--main)}
 #dq-in[readonly]{opacity:.8}
@@ -1502,7 +1506,7 @@ document.addEventListener('click',e=>{
 /* ============ modal ============ */
 let modalOpen=false,dirty=false,clearArm=false,modalKind='set';
 function openModal(focus){
-  modalOpen=true;modalKind=['text','msel','msheet'].includes(focus)?focus:'set';
+  modalOpen=true;modalKind=['text','msel','msheet'].includes(focus)?focus:'set';sheetQ='';
   $('#modal').classList.add('show');renderModal();
   if(focus==='custom') setTimeout(()=>{const i=$('#in-'+(cfg.mode==='count'?'count':'time'));if(i){i.scrollIntoView({block:'center'});i.focus();i.select();}},30);
   if(focus==='text') setTimeout(()=>{const t=$('#ctext');if(t) t.focus();},30);
@@ -1610,7 +1614,7 @@ $('#panel').addEventListener('change',e=>{
    "Ghi nhớ" = ẩn kana, chỉ thấy gợi ý (nghĩa / kanji) và phải gõ romaji từ trí nhớ. */
 const M_TYPES={vocab:'từ vựng',kanji:'kanji',gram:'ngữ pháp',mix:'mix từ vựng + ngữ pháp'};
 const activeLessons=()=>cfg.mPick==='one'?[cfg.mOne]:cfg.mLessons;
-let M_WRONG=[],sheetHide='none';
+let M_WRONG=[],sheetHide='none',sheetQ='';
 const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const rubyHtml=jp=>esc(jp).replace(/\{([^|{}]+)\|([^{}]+)\}/g,'<ruby>$1<rt>$2</rt></ruby>').replace(/\^/g,'');
 const hvOf=k=>[...(k||'')].map(c=>(typeof MINNA!=='undefined'&&MINNA.hv[c])||'').filter(Boolean).join(' · ');
@@ -1749,7 +1753,9 @@ function renderMinnaModal(){
     const sel=new Set(activeLessons());
     h=`<div class="sheet"><div class="ph"><h2>Bảng ${M_TYPES[cfg.mType]} · ${lessonLabel()}</h2><button class="mini" id="closeM">đóng ✕ <kbd>esc</kbd></button></div>
     <div class="tools"><span class="knote">tự kiểm tra:</span><div class="seg">${[['none','hiện hết'],['kana','ẩn kana'],['mean','ẩn nghĩa'],['kanji','ẩn kanji']].map(([v,l])=>`<button class="${sheetHide===v?'on':''}" data-sh="${v}">${l}</button>`).join('')}</div><span class="knote">bấm vào ô bị mờ để xem</span></div>`;
+    if(cfg.mType!=='gram') h+=`<div class="tools"><input class="msearch" id="msearch" type="search" value="${esc(sheetQ).replace(/"/g,'&quot;')}" placeholder="tìm kanji, kana, Hán Việt, nghĩa…" autocomplete="off" spellcheck="false"><span class="knote" id="mfound"></span></div>`;
     if(cfg.mType==='gram'||cfg.mType==='mix'){
+      h+='<div id="mgram">';
       for(const L of MINNA.lessons){
         if(!sel.has(L.n)||!L.g.length) continue;
         h+=`<div class="gt" style="font-size:.9rem;margin-top:22px">Bài ${L.n}</div>`;
@@ -1758,6 +1764,7 @@ function renderMinnaModal(){
           for(const e of g.e) h+=`<div class="ex"><div class="jpc${hid('kana')}">${rubyHtml(e[0].replace(/ /g,''))}</div><div class="vi${hid('mean')}">${esc(e[1])}</div></div>`;
         }
       }
+      h+='</div>';
     }
     if(cfg.mType!=='gram'){
       h+=`<table><tr><th>kanji</th><th>kana</th><th>Hán Việt</th><th>nghĩa</th></tr>`;
@@ -1766,7 +1773,7 @@ function renderMinnaModal(){
         h+=`<tr class="lh"><td colspan="4">Bài ${L.n}</td></tr>`;
         for(const v of L.v){
           if(cfg.mType==='kanji'&&!v[1]) continue;
-          h+=`<tr><td class="jpc${hid('kanji')}">${esc(v[1])}</td><td class="jpc${hid('kana')}">${esc(v[0].replace('^',''))}</td><td class="hvc${hid('mean')}">${esc(hvOf(v[1]))}</td><td class="${hid('mean').trim()}">${esc(v[2])}</td></tr>`;
+          h+=`<tr class="vr"><td class="jpc${hid('kanji')}">${esc(v[1])}</td><td class="jpc${hid('kana')}">${esc(v[0].replace('^',''))}</td><td class="hvc${hid('mean')}">${esc(hvOf(v[1]))}</td><td class="${hid('mean').trim()}">${esc(v[2])}</td></tr>`;
         }
       }
       h+='</table>';
@@ -1775,6 +1782,30 @@ function renderMinnaModal(){
   }
   $('#panel').innerHTML=h;
   $('#closeM').onclick=closeModal;
+  const q=$('#msearch');
+  if(q){q.oninput=()=>{sheetQ=q.value;filterSheet();};filterSheet();}
+}
+// tìm "chứa": gõ không dấu thì bỏ qua dấu tiếng Việt, katakana = hiragana; dakuten (が/か) vẫn phân biệt
+const noMark=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').normalize('NFC');
+const searchNorm=s=>ggHira(String(s).normalize('NFC').toLowerCase()).trim();
+// trả về hàm kiểm tra "đoạn chữ này có chứa từ đang tìm không", hoặc null nếu ô tìm trống
+function searchMatcher(raw){
+  const q=searchNorm(raw);if(!q) return null;
+  const plain=noMark(q)===q;
+  return s=>(plain?noMark(searchNorm(s)):searchNorm(s)).includes(q);
+}
+function filterSheet(){
+  const q=searchMatcher(sheetQ);
+  let n=0,head=null;
+  for(const tr of document.querySelectorAll('#panel .sheet tr')){
+    if(tr.classList.contains('lh')){head=tr;tr.hidden=!!q;continue;}
+    if(!tr.classList.contains('vr')) continue;
+    const show=!q||[...tr.cells].some(td=>q(td.textContent));
+    tr.hidden=!show;
+    if(show){n++;if(head) head.hidden=false;}
+  }
+  const g=$('#mgram');if(g) g.hidden=!!q;
+  $('#mfound').textContent=!q?'':n?`${n} từ khớp`:'không tìm thấy trong các bài đang chọn';
 }
 function minnaPanelClick(e){
   const hidEl=e.target.closest('.hid');

@@ -10,7 +10,7 @@ Chạy: mở `index.html`, hoặc `python -m http.server` rồi vào http://loca
 - **📚 chọn bài**: bật/tắt từng bài hoặc theo cụm 1–5, 6–10…
 - **🙈 ghi nhớ**: ẩn kana, chỉ còn gợi ý (nghĩa / kanji) — gõ romaji từ trí nhớ, `space` để xem đáp án
 - **Thứ tự**: ngẫu nhiên · tuần tự (nhớ vị trí đã học) · ưu tiên mục hay sai
-- **📖 xem bảng**: bảng từ vựng/kanji/ngữ pháp, có che kana/nghĩa/kanji để tự kiểm tra
+- **📖 xem bảng**: bảng từ vựng/kanji/ngữ pháp, có che kana/nghĩa/kanji để tự kiểm tra; bảng từ vựng/kanji có ô tìm kiếm (khớp một phần theo kanji, kana, Hán Việt, nghĩa; gõ không dấu cũng được)
 - Cuối lượt: danh sách mục đã ôn, mục sai nằm trên cùng, nút "luyện lại mục sai"
 
 ## Tab "Bộ thủ 214"
@@ -50,6 +50,7 @@ Học theo giáo trình **GUNGUN JOUTATSU N5**, chương 1–14.
   - **từ vựng**: theo từng bài: kanji, cách đọc, romaji, nghĩa (có che cách đọc / che nghĩa, bấm ô bị che để xem)
   - **ngữ pháp**: chương 1–14, kèm nghĩa, ghi chú cách dùng và câu ví dụ
   - **kanji ON/KUN**: kanji của các bài đã chọn: Hán Việt, âm ON (katakana), âm KUN (hiragana, phần sau "-" là okurigana), nghĩa và từ ví dụ trong bài
+  - màn từ vựng và kanji có ô tìm kiếm (khớp một phần, gõ không dấu cũng được)
 - **⌨ luyện tập**: ON + KUN, âm ON, âm KUN, từ có kanji, từ vựng hoặc mix; **gõ romaji** hoặc **trắc nghiệm** (phím 1–4); ngẫu nhiên hoặc ưu tiên mục hay sai (lưu trong trình duyệt). Câu sai được hỏi lại sau vài câu; với câu ON/KUN, trả lời xong hiện các từ trong bài dùng chữ đó
 
 Dữ liệu ở `data/gungun.js` (chương 1–3), `data/gungun2.js` (từ vựng chương 4–14) và `data/gungun3.js` (ON/KUN bổ sung, chữ Hán từng chương), sửa trực tiếp được. Từ vựng và danh sách chữ Hán lấy từ giáo trình; âm ON/KUN được bổ sung theo kiến thức chuẩn, nên đối chiếu với sách nếu thấy khác.
@@ -59,7 +60,7 @@ Dữ liệu ở `data/gungun.js` (chương 1–3), `data/gungun2.js` (từ vựn
 Chữ Hán theo mục 漢字 của giáo trình GUNGUN N5, chương 1–14, chia theo mục (1.1, 1.2…).
 
 - **📚 chọn mục**: bật/tắt từng mục, cả chương, hoặc chương 1–7 / 8–14
-- **📖 học**: Hán Việt, âm ON / KUN theo sách, nghĩa và từ ví dụ (có che âm / che nghĩa)
+- **📖 học**: Hán Việt, âm ON / KUN theo sách, nghĩa và từ ví dụ (có che âm / che nghĩa), có ô tìm kiếm theo chữ, Hán Việt, nghĩa, âm đọc, từ ví dụ
 - **⌨ luyện tập**: âm ON, âm KUN, đọc từ, Hán Việt, chọn chữ Hán hoặc mix; gõ romaji hoặc trắc nghiệm (Hán Việt và chọn chữ luôn là trắc nghiệm)
 
 Dữ liệu ở `data/kanji.js`, ngữ pháp chương 4–14 ở `data/gungun4.js` (ghi chú và câu ví dụ được soạn lại, không chép nguyên văn sách).
